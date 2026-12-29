@@ -3,20 +3,44 @@ const el=id=>document.getElementById(id);
 const audio=el('sound'), dock=el('loaded'), record=el('record'), seek=el('seek');
 const bars=[...document.querySelectorAll('.waveform i')];
 let loaded=false,flight=null,seeking=false,request=0;
+
+// Read the current pose so a tap during the entrance continues the same spin.
+function pose(node){
+ const matrix=getComputedStyle(node).transform;
+ if(matrix==='none'||!window.DOMMatrixReadOnly)return {angle:0,y:0};
+ const mat=new DOMMatrixReadOnly(matrix);
+ return {angle:Math.atan2(mat.b,mat.a)*180/Math.PI,y:mat.m42}
+}
 function move(back=false){
  if(flight){flight.cancel();flight=null}
+ const origin=record.querySelector('.disc'), art=record.querySelector('.art');
+ const source=back?dock.querySelector('.disc'):origin;
+ const start=source?pose(source).angle:0;
+ const rotation=back?start:start+pose(art).angle;
+ const disk=origin.cloneNode(true);
+ const a=art.getBoundingClientRect(), b=dock.getBoundingClientRect();
  dock.textContent='';
- const disk=record.querySelector('.disc').cloneNode(true);
- const a=record.querySelector('.art').getBoundingClientRect(), b=dock.getBoundingClientRect();
  record.classList.add('active');
  const land=()=>{if(loaded)dock.appendChild(disk);else record.classList.remove('active')};
  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!disk.animate||!b.width){land();return}
  const ghost=disk.cloneNode(true);ghost.classList.add('fly');
- const dx=a.left+(a.width-b.width)/2-b.left,dy=a.top+(a.height-b.height)/2-b.top;
- Object.assign(ghost.style,{width:b.width+'px',height:b.height+'px',top:b.top+'px',left:b.left+'px'});
+ const top=b.top-pose(document.querySelector('.machine')).y;
+ const dx=a.left+(a.width-b.width)/2-b.left,dy=a.top+(a.height-b.height)/2-top;
+ Object.assign(ghost.style,{width:b.width+'px',height:b.height+'px',top:top+'px',left:b.left+'px'});
  document.body.appendChild(ghost);
- const keys=[{transform:'translate('+dx+'px,'+dy+'px) scale('+(a.width/b.width)+') rotate(-105deg)'},{transform:'translate('+(dx*.45)+'px,'+(dy*.48-42)+'px) scale(.94) rotate(-36deg)'},{transform:'none'}];
- const anim=ghost.animate(back?keys.reverse():keys,{duration:back?460:640,easing:'cubic-bezier(.32,.03,.18,1)'});
+ const initial=back?0:(rotation>-28?rotation-360:rotation);
+ const end=back?(rotation<0?rotation+360:rotation):0;
+ const keys=[
+  {transform:'translate('+dx+'px,'+dy+'px) scale('+(record.offsetWidth*.97/b.width)+') rotate('+initial+'deg)'},
+  {transform:'translate('+(dx*.45)+'px,'+(dy*.48-34)+'px) scale(1.02) rotate('+((initial+end)*.5)+'deg)'},
+  {transform:'translate(0,0) scale(1) rotate('+end+'deg)'}
+ ];
+ // Use the visible size during the opening scale animation, including hover lift.
+ if(!back){
+  const rect=record.getBoundingClientRect();
+  keys[0].transform='translate('+dx+'px,'+dy+'px) scale('+(rect.width*.97/b.width)+') rotate('+initial+'deg)';
+ }
+ const anim=ghost.animate(back?keys.reverse():keys,{duration:back?460:640,easing:'cubic-bezier(.32,.03,.18,1)',fill:'both'});
  flight=anim;
  const finish=()=>{ghost.remove();if(flight===anim){flight=null;land()}};
  anim.onfinish=finish;anim.oncancel=finish;
