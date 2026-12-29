@@ -10,7 +10,9 @@ button:disabled{cursor:default;opacity:.45}
 a:hover,button:hover,summary:hover,b,.accent,h1 span,h2 span{color:var(--orange)}
 :focus-visible{outline:2px solid var(--orange);outline-offset:4px}
 .skip{position:absolute;top:-80px;padding:14px;background:#111;z-index:9}.skip:focus{top:10px}
-.wrap{width:88%;max-width:1510px;margin:auto}
+/* Keep the edge spacing proportional as the window grows. */
+.wrap{width:calc(100% - clamp(8%, 152px, 12%));margin:auto}
+
 header{position:sticky;top:0;z-index:5;background:rgba(17,18,20,.97);border-bottom:1px solid #2b2c2e}
 nav,.controls,.hud,.rail,.row,.actions,.foot,.role,.swatches{display:flex;align-items:center;justify-content:space-between}
 nav{display:flex;align-items:center;height:84px;font-size:14px}
@@ -122,3 +124,50 @@ section h2{margin-bottom:34px}.card p{font-size:15px}.open3{margin-top:18px}
 #still[hidden]+#c{display:block}
 .card .tile{height:0;box-sizing:content-box}
 @media(max-width:800px){.intro .actions{margin-top:32px}}
+@media(min-width:1500px){
+ :root{--ui:clamp(14px,.87vw,24px);--label:clamp(12px,.7vw,19px);--nav-h:clamp(84px,5vw,146px)}
+ body{font-size:clamp(16px,1vw,26px)}
+ nav{height:var(--nav-h)}
+ .mark{width:clamp(62px,3.9vw,116px)}
+ #navlinks a{margin-right:3vw}
+ nav,.actions,.cv,.line,.open3,.foot,dialog button,.role p,.role .title,.card p,summary,details p{font-size:var(--ui)}
+ .cv,.line,dialog button{padding:.8em 1.25em}
+ .primary{padding:1.15em 1.6em}
+ .primary span{font-size:1.25em;margin-left:1.15em}
+ .actions{margin-top:2.3em}.actions>*+*{margin-left:1.8em}
+ small,.railTitle,.tag,.thumbs button,.controls button,.hud small,.hint,.tile span{font-size:var(--label)}
+ .controls #w{padding:.7em 1em}
+ .controls #r{font-size:calc(var(--label) * 1.5);line-height:1;padding:.47em .55em}
+ .swatches button{width:1.9em;height:1.9em;margin-right:1em}
+ .hero{min-height:max(600px,calc(100vh - var(--nav-h) - clamp(132px,8vw,224px)));padding:clamp(42px,5vh,110px) 0}
+ h1{font-size:9vw;margin:.28em 0 .22em}
+ .intro h2{font-size:1.8vw}
+ .studio:after{background-size:2.8vw 2.8vw}
+ .rail{padding:clamp(32px,2.05vw,58px) 0}
+ .brand img{height:clamp(43px,2.85vw,88px)}.brand small{font-size:clamp(10px,.6vw,16px)}
+ section,footer,.role{scroll-margin-top:var(--nav-h)}
+ section h2,footer h2{font-size:clamp(82px,5.5vw,155px)}
+ h3{font-size:clamp(36px,2.4vw,76px)}
+ .card h3{font-size:clamp(26px,1.65vw,46px)}
+ .feature p,.profile p{max-width:60ch}
+ .role h3{font-size:clamp(24px,1.5vw,45px)}
+ .role{padding:2.25vw 0}.role img{height:clamp(88px,5.7vw,184px)}
+ .email{font-size:clamp(34px,2.2vw,68px)}
+ dialog{max-width:88vw}#model{max-width:72vh}
+}
+@media(min-width:1500px) and (min-aspect-ratio:2/1){
+ .hero{grid-template-columns:44% 56%;padding:3vh 0}
+ #c,#still{max-height:67vh;object-fit:contain}
+ .intro h2{font-size:1.9vw}
+ .rail{padding:2vh 0 3vh}
+}
+@media(min-width:2450px){
+ .collage{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:2.6%}
+ .collage h3{font-size:1.16vw}
+ .collage .open3{float:none;display:block;padding-left:0}
+ .collage h3{margin-top:12px}
+ .feature,.profile{grid-template-columns:49% 45%}
+}
+#navlinks a.musiclink{color:#ffadd0}
+.musiclink svg{vertical-align:-2px;margin-right:3px}
+@media(min-width:801px) and (max-width:1050px){#navlinks a{font-size:13px;margin-right:14px}}
